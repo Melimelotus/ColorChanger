@@ -25,7 +25,7 @@ def onMayaDroppedPythonFile(obj):
     )
 
     # Load button data
-    button_data_path='{root_dir}/data/color_changer_button.json'.format(root_dir=root_dir)
+    button_data_path=f'{root_dir}/data/color_changer_button.json'
     with open(button_data_path, 'r') as f:
         imported_data=json.load(f)
 
