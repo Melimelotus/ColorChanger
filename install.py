@@ -1,5 +1,4 @@
-"""Drag and drop into Maya to add the CurveColorChanger tool to the current
-shelf.
+"""Drag and drop into Maya to add the ColorChanger tool to the current shelf.
 """
 
 import json
