@@ -2,7 +2,6 @@
 that held basic functions to use in Maya. Stripped bare for portfolio purposes.
 """
 
-
 from maya import cmds
 
 
@@ -18,5 +17,4 @@ def normalise_color_value(value):
     """Normalise the color value: from an integer between 0 and 255,
     return a float between 0 and 1."""
     return float(value)/255.0
-
 #
