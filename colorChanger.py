@@ -11,8 +11,8 @@ import maya.utils as mutils
 from library import utils
 
 
-class ShapesColor():
-    """Holds the data required to change the color override of Shapes."""
+class ColorOverrides():
+    """Holds data and methods for changing the color overrides of objects."""
 
     def __init__(self):
         self.maya_color_indices_dict={
@@ -52,7 +52,7 @@ class ShapesColor():
         return
     
     def reset_color_override_attribute(self, node, *_):
-        """Disable and reset all colorOverride attributes."""
+        """Disable and reset all color override attributes."""
         cmds.setAttr(f'{node}.overrideEnabled', False)
         cmds.setAttr(f'{node}.overrideColor', 0)
         cmds.setAttr(f'{node}.overrideRGBColors', False)
@@ -77,8 +77,8 @@ class ShapesColor():
             cmds.setAttr(f'{target}.overrideColorRGB', *rgb_values)
         return
     
-    def set_index_override_color(self, targets_list, color_index, *_):
-        """Set an index override color for the selection.
+    def set_indexed_override_color(self, targets_list, color_index, *_):
+        """Set an indexed override color for the selection.
             Args:
                 - targets_list: list of str.
                     Objects whose overrideColor attributes must be changed.
@@ -96,11 +96,11 @@ class ShapesColor():
     #
 
 
-class ColorChangerUI(ShapesColor):
+class ColorChangerUI(ColorOverrides):
     """Interface. Change the override color on the selected objects."""
 
     def __init__(self):
-        ShapesColor.__init__(self)
+        ColorOverrides.__init__(self)
         self.window_name="colorChanger"
 
         # Controllers are created and assigned later
@@ -135,13 +135,13 @@ class ColorChangerUI(ShapesColor):
         
         # Description
         cmds.text(
-            label="Change the overrideColor attribute of selected objects."
+            label="Change the color override attribute of selected objects."
         )
         cmds.separator(style='none', h=5)
 
         # Create controller: apply_to_shapes
         self.apply_to_shapes_controller=cmds.checkBox(
-            label='Apply to Shapes',
+            label="Apply to Shapes",
             value=True,
         )
 
@@ -233,7 +233,7 @@ class ColorChangerUI(ShapesColor):
         # Create controller: resetOverridesController
         cmds.setParent(main_layout)
         self.reset_overrides_controller=cmds.button(
-            label='Reset Override',
+            label="Reset Override",
             width=120,
         )
         return
@@ -265,7 +265,7 @@ class ColorChangerUI(ShapesColor):
     
     def apply_color_index_values(self, color_index, *_):
         """Apply the chosen color index value to the selection."""
-        self.set_index_override_color(
+        self.set_indexed_override_color(
             targets_list=self.get_objects_to_work_on(),
             color_index=color_index,
         )
@@ -294,7 +294,7 @@ class ColorChangerUI(ShapesColor):
         the current value of apply_to_shapes_controller.
         """
         # Get current selection
-        selection=cmds.ls(sl=True)
+        selection=cmds.ls(selection=True)
         # Filter selection: remove objects without an overrideColor
         filtered_list=[
             selected
