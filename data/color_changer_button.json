@@ -5,6 +5,6 @@
         "icon": "{root_dir}/icons/colorChanger.png",
         "icon_label": "",
         "source_type": "python",
-        "command_string": "import importlib\n\nimport colorChanger\nimportlib.reload(colorChanger)\n\ncolorChanger.ColorChangerUI().build_and_show()\n#"
+        "command_string": "import sys\nroot_dir='{root_dir}'\nsys.path.append(root_dir)\n\nimport importlib\nimport colorChanger\nimportlib.reload(colorChanger)\n\ncolorChanger.ColorChangerUI().build_and_show()\n#"
     }
 ]
