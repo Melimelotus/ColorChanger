@@ -15,39 +15,11 @@ class ColorOverrides():
     """Holds data and methods for changing the color overrides of objects."""
 
     def __init__(self):
+        self.indexed_colors_amount=32
+        # Build dictionary of indexed colors
         self.maya_color_indices_dict={
-            0: [120,120,120],
-            1: [0,0,0],
-            2: [64,64,64],
-            3: [153,153,153],
-            4: [155,0,40],
-            5: [0,4,96],
-            6: [0,0,255],
-            7: [0,70,25],
-            8: [38,0,67],
-            9: [200,0,200],
-            10: [138,72,51],
-            11: [63,35,31],
-            12: [153,38,0],
-            13: [255,0,0],
-            14: [0,255,0],
-            15: [0,65,153],
-            16: [255,255,255],
-            17: [255,255,0],
-            18: [100,220,255],
-            19: [67,255,163],
-            20: [255,176,176],
-            21: [228,172,121],
-            22: [255,255,199],
-            23: [0,153,84],
-            24: [161,106,48],
-            25: [158,161,48],
-            26: [104,161,48],
-            27: [48,161,93],
-            28: [48,161,161],
-            29: [48,103,161],
-            30: [111,48,161],
-            31: [161,48,106],
+            index:cmds.colorIndex(index, query=True)
+            for index in range(0, self.indexed_colors_amount)
         }
         return
     
@@ -118,7 +90,34 @@ class ColorChangerUI(ColorOverrides):
         return
     
     def populate(self):
-        """Create the contents of the window."""
+        """Create the contents of the window.
+        
+        ┌───────────────────────────────────────────────────────────────────┐
+        │  ■  Color Changer                                        -  □  X  │
+        ╠═══════════════════════════════════════════════════════════════════╣
+        │Change the color override attribute of selected objects.           │
+        │□ Apply to Shapes                                                  │
+        │-------------------------------------------------------------------│
+        │ _____________ ______________                                      │
+        ││ Color index │ Custom color │                                     │
+        │┘             └────────────────────────────────────────────────────│
+        │  ┌─────┐ ┌─────┐ ┌─────┐ ┌─────┐ ┌─────┐ ┌─────┐ ┌─────┐ ┌─────┐  │
+        │  │  0  │ │  1  │ │  2  │ │  3  │ │  4  │ │  5  │ │  6  │ │  7  │  │
+        │  └─────┘ └─────┘ └─────┘ └─────┘ └─────┘ └─────┘ └─────┘ └─────┘  │
+        │  ┌─────┐ ┌─────┐ ┌─────┐ ┌─────┐ ┌─────┐ ┌─────┐ ┌─────┐ ┌─────┐  │
+        │  │  8  │ │  9  │ │  10 │ │  11 │ │  12 │ │  13 │ │  14 │ │  15 │  │
+        │  └─────┘ └─────┘ └─────┘ └─────┘ └─────┘ └─────┘ └─────┘ └─────┘  │
+        │  ┌─────┐ ┌─────┐ ┌─────┐ ┌─────┐ ┌─────┐ ┌─────┐ ┌─────┐ ┌─────┐  │
+        │  │  16 │ │  17 │ │  18 │ │  19 │ │  20 │ │  21 │ │  22 │ │  23 │  │
+        │  └─────┘ └─────┘ └─────┘ └─────┘ └─────┘ └─────┘ └─────┘ └─────┘  │
+        │  ┌─────┐ ┌─────┐ ┌─────┐ ┌─────┐ ┌─────┐ ┌─────┐ ┌─────┐ ┌─────┐  │
+        │  │  24 │ │  25 │ │  26 │ │  27 │ │  28 │ │  29 │ │  30 │ │  31 │  │
+        │  └─────┘ └─────┘ └─────┘ └─────┘ └─────┘ └─────┘ └─────┘ └─────┘  │
+        │┌─────────────────────────────────────────────────────────────────┐│
+        ││                         Reset Override                          ││
+        │└─────────────────────────────────────────────────────────────────┘│
+        └───────────────────────────────────────────────────────────────────┘
+        """
         main_layout=cmds.columnLayout(
             adjustableColumn=True,
             rowSpacing=5,
@@ -172,7 +171,7 @@ class ColorChangerUI(ColorOverrides):
             ),
         )
         
-        # Fill colorIndexTab
+        # Fill color_index_tab
         cmds.setParent(color_index_tab)
         cmds.separator(style='none', h=10)
         cmds.gridLayout(
@@ -181,18 +180,14 @@ class ColorChangerUI(ColorOverrides):
             cellWidthHeight=(42,30),
         )
 
-        # Create controllers: colorIndexButtons
-        for index in range(0,32):
+        # Create controllers: indexed colors buttons
+        for index in range(0, self.indexed_colors_amount):
             # Get button background colors
-            '''Range of RGB color values must be [0.0;1.0], not [0;255].'''
-            background_colors=[
-                utils.normalise_color_value(value)
-                for value in self.maya_color_indices_dict[index]
-            ]
+            button_background_color=self.maya_color_indices_dict[index]
             # Create button and append to list
             index_button=cmds.button(
                 label=str(index),
-                backgroundColor=background_colors,
+                backgroundColor=button_background_color,
             )
             self.color_index_controllers_list.append(index_button)
 
@@ -251,12 +246,16 @@ class ColorChangerUI(ColorOverrides):
         )
 
         for hueSlider in self.hue_slider_controllers_list:
-            cmds.intSliderGrp(hueSlider, edit=True,
-                              changeCommand=self.apply_hue_sliders_values)
+            cmds.intSliderGrp(
+                hueSlider,
+                edit=True,
+                changeCommand=self.apply_hue_sliders_values,
+            )
 
-        for index in range(0,32):
+        for index in range(0, self.indexed_colors_amount):
             cmds.button(
-                self.color_index_controllers_list[index], edit=True,
+                self.color_index_controllers_list[index],
+                edit=True,
                 command=partial(self.apply_color_index_values, index),
             )
         # Show window
@@ -276,8 +275,13 @@ class ColorChangerUI(ColorOverrides):
         """Get the current hue slider values. Use them to update the color of
         the customColorCanvas and the colorOverride of the selected objects."""
         rgb_values=list()
-        for hueSlider in self.hue_slider_controllers_list:
-            value=cmds.intSliderGrp(hueSlider, query=True, value=True)
+        # Get the value of each hue_slider controller, normalise it and append
+        for hue_slider_controller in self.hue_slider_controllers_list:
+            value=cmds.intSliderGrp(
+                hue_slider_controller,
+                query=True,
+                value=True,
+            )
             rgb_values.append(utils.normalise_color_value(value))
 
         # Apply RGB values
@@ -314,7 +318,7 @@ class ColorChangerUI(ColorOverrides):
         shapes=list()
         for filtered in filtered_list:
             if 'shape' in cmds.nodeType(filtered, inherited=True):
-                # Object itself is a shape
+                # Object is a shape: append and continue
                 shapes.append(filtered)
                 continue
             shapes+=utils.list_shapes_under_transform(filtered)
